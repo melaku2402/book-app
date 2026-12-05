@@ -1,0 +1,17 @@
+node_modules/
+.pnpm-store/
+.next/
+.expo/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
