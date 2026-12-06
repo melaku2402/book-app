@@ -47,13 +47,16 @@ export default function DateSelectionScreen() {
   }, [visibleMonth.getTime()]);
 
   const selectDate = (date: Date) => {
-    if (!checkOut || !isAfter(date, checkIn)) {
-      setCheckIn(date);
-      setCheckOut(null);
+    // Second tap: the same day (1 day) or any later day (2, 3, 4... days)
+    // becomes the check-out.
+    if (checkOut === null && !isBefore(date, checkIn)) {
+      setCheckOut(date);
       return;
     }
 
-    setCheckOut(date);
+    // Any other tap starts a new range from that day.
+    setCheckIn(date);
+    setCheckOut(null);
   };
 
   const isSelected = (date: Date) =>
@@ -109,8 +112,12 @@ export default function DateSelectionScreen() {
           const disabled = isBefore(date, today);
           const selected = isSelected(date);
           const inRange = isInRange(date);
-          const isStart = checkOut !== null && isSameDay(date, checkIn);
-          const isEnd = checkOut !== null && isSameDay(date, checkOut);
+          // A one-day stay is a single circle: no pink band around it.
+          const singleDay = checkOut !== null && isSameDay(checkIn, checkOut);
+          const isStart =
+            checkOut !== null && !singleDay && isSameDay(date, checkIn);
+          const isEnd =
+            checkOut !== null && !singleDay && isSameDay(date, checkOut);
           const inVisibleMonth = isSameMonth(date, visibleMonth);
 
           return (
