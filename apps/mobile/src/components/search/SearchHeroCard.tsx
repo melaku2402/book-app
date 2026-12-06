@@ -2,19 +2,13 @@ import { format } from "date-fns";
 import { router } from "expo-router";
 import { ChevronRight, Search } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   CalendarFilledIcon,
   PersonFilledIcon,
   PinFilledIcon,
 } from "@/components/icons/DesignIcons";
+import DestinationPickerModal from "@/components/search/DestinationPickerModal";
 import { useBooking } from "@/store/booking-context";
 import { colors, DOT, fonts } from "@/theme";
 
@@ -63,7 +57,6 @@ export default function SearchHeroCard() {
   } = useBooking();
   const [destinationModalVisible, setDestinationModalVisible] = useState(false);
   const [guestModalVisible, setGuestModalVisible] = useState(false);
-  const [destinationDraft, setDestinationDraft] = useState(destination);
   const [adultsDraft, setAdultsDraft] = useState(adults);
   const [roomsDraft, setRoomsDraft] = useState(rooms);
 
@@ -71,10 +64,7 @@ export default function SearchHeroCard() {
     ? `${format(checkIn, "d MMM")}${DOT}${format(checkOut, "d MMM, yyyy")}`
     : `${format(checkIn, "d MMM, yyyy")}${DOT}Select check-out`;
 
-  const openDestination = () => {
-    setDestinationDraft(destination);
-    setDestinationModalVisible(true);
-  };
+  const openDestination = () => setDestinationModalVisible(true);
 
   const openGuests = () => {
     setAdultsDraft(adults);
@@ -127,46 +117,15 @@ export default function SearchHeroCard() {
         </View>
       </Pressable>
 
-      <Modal
-        animationType="slide"
-        onRequestClose={() => setDestinationModalVisible(false)}
-        transparent
+      <DestinationPickerModal
         visible={destinationModalVisible}
-      >
-        <View style={styles.modalRoot}>
-          <Pressable
-            accessibilityLabel="Close destination dialog"
-            onPress={() => setDestinationModalVisible(false)}
-            style={styles.modalBackdrop}
-          />
-          <View style={styles.sheet}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Where are you going?</Text>
-            <TextInput
-              autoFocus
-              onChangeText={setDestinationDraft}
-              onSubmitEditing={() => {
-                setDestination(destinationDraft.trim());
-                setDestinationModalVisible(false);
-              }}
-              placeholder="City, hotel, or landmark"
-              placeholderTextColor="#9a9a9a"
-              returnKeyType="done"
-              style={styles.destinationInput}
-              value={destinationDraft}
-            />
-            <Pressable
-              onPress={() => {
-                setDestination(destinationDraft.trim());
-                setDestinationModalVisible(false);
-              }}
-              style={styles.sheetButton}
-            >
-              <Text style={styles.sheetButtonText}>DONE</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        current={destination}
+        onSelect={(name) => {
+          setDestination(name);
+          setDestinationModalVisible(false);
+        }}
+        onClose={() => setDestinationModalVisible(false)}
+      />
 
       <Modal
         animationType="slide"
@@ -360,16 +319,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 20,
     marginBottom: 18,
-  },
-  destinationInput: {
-    borderColor: "#e5e5e5",
-    borderRadius: 12,
-    borderWidth: 1,
-    color: colors.ink,
-    fontFamily: fonts.regular,
-    fontSize: 15,
-    height: 52,
-    paddingHorizontal: 15,
   },
   sheetButton: {
     alignItems: "center",
