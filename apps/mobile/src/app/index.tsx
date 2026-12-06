@@ -1,21 +1,25 @@
+import { Redirect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Bell, Menu } from "lucide-react-native";
 import {
   Image,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import PopularHotels from "@/components/hotels/PopularHotels"; // NEW
 import SearchHeroCard from "@/components/search/SearchHeroCard";
+import { hasSeenOnboarding } from "@/lib/onboarding";
 import { colors, fonts, useScreenInsets } from "@/theme";
 
 // Save your sunset-pool picture as: apps/mobile/assets/images/home-bg.png
 const heroSource = require("../../assets/images/home-bg.png");
 const HERO_ASPECT = 1672 / 941; // picture height / picture width
 
-export default function HomeScreen() {
+function HomeContent() {
   const { width, height } = useWindowDimensions();
   const insets = useScreenInsets();
 
@@ -27,55 +31,71 @@ export default function HomeScreen() {
     <View style={styles.screen}>
       <StatusBar style="light" />
 
-      <View style={[styles.hero, { height: heroHeight }]}>
-        <Image
-          resizeMode="cover"
-          source={heroSource}
-          style={[
-            styles.heroImage,
-            { height: imageHeight, top: imageTop, width },
-          ]}
-        />
+      {/* CHANGED: the page scrolls now, so popular hotels fit under the search card */}
+      <ScrollView
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+        <View style={[styles.hero, { height: heroHeight }]}>
+          <Image
+            resizeMode="cover"
+            source={heroSource}
+            style={[
+              styles.heroImage,
+              { height: imageHeight, top: imageTop, width },
+            ]}
+          />
 
-        <View pointerEvents="none" style={styles.shade} />
+          <View pointerEvents="none" style={styles.shade} />
 
-        <View style={[styles.topBar, { marginTop: insets.top + 13 }]}>
-          <Pressable
-            accessibilityLabel="Open menu"
-            accessibilityRole="button"
-            style={styles.roundButton}
-          >
-            <Menu color={colors.ink} size={22} strokeWidth={2.6} />
-          </Pressable>
-          <Pressable
-            accessibilityLabel="Notifications"
-            accessibilityRole="button"
-            style={styles.roundButton}
-          >
-            <Bell
-              color={colors.ink}
-              fill={colors.ink}
-              size={23}
-              strokeWidth={2}
-            />
-            <View style={styles.notificationDot} />
-          </Pressable>
+          <View style={[styles.topBar, { marginTop: insets.top + 13 }]}>
+            <Pressable
+              accessibilityLabel="Open menu"
+              accessibilityRole="button"
+              style={styles.roundButton}
+            >
+              <Menu color={colors.ink} size={22} strokeWidth={2.6} />
+            </Pressable>
+            <Pressable
+              accessibilityLabel="Notifications"
+              accessibilityRole="button"
+              style={styles.roundButton}
+            >
+              <Bell
+                color={colors.ink}
+                fill={colors.ink}
+                size={23}
+                strokeWidth={2}
+              />
+              <View style={styles.notificationDot} />
+            </Pressable>
+          </View>
+
+          <View style={styles.copy}>
+            <Text style={styles.kicker}>Find Your</Text>
+            <Text style={styles.title}>Perfect Stay</Text>
+            <Text style={styles.subtitle}>
+              2,000+ hotels for you and{"\n"}your family
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.copy}>
-          <Text style={styles.kicker}>Find Your</Text>
-          <Text style={styles.title}>Perfect Stay</Text>
-          <Text style={styles.subtitle}>
-            2,000+ hotels for you and{"\n"}your family
-          </Text>
+        <View style={styles.sheet}>
+          <SearchHeroCard />
+          <PopularHotels />
         </View>
-      </View>
-
-      <View style={styles.sheet}>
-        <SearchHeroCard />
-      </View>
+      </ScrollView>
     </View>
   );
+}
+
+export default function HomeScreen() {
+  if (!hasSeenOnboarding()) {
+    return <Redirect href="/onboarding" />;
+  }
+
+  return <HomeContent />;
 }
 
 const styles = StyleSheet.create({
@@ -147,7 +167,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    flex: 1,
     marginTop: -6,
+    paddingBottom: 10,
   },
 });
