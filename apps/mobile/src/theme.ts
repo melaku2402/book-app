@@ -10,6 +10,18 @@ export const colors = {
   rangeFill: "#FDD0D0",
   line: "#F0F0F0",
   white: "#FFFFFF",
+  blush: "#FDEEEE",
+  star: "#F5B921",
+  muted: "#7A7A7C",
+  border: "#EEEEEE",
+} as const;
+
+export const cardShadow = {
+  elevation: 3,
+  shadowColor: "#000000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.06,
+  shadowRadius: 12,
 } as const;
 
 // " · " with a little extra air on both sides, as in the design

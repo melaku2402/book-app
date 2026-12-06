@@ -1,14 +1,26 @@
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, useScreenInsets } from "@/theme";
 
 type ScreenHeaderProps = {
   title: string;
+  /** "circle": white round back button. "plain": bare arrow (later screens). */
+  variant?: "circle" | "plain";
+  /** Colour of the arrow for the plain variant. */
+  tone?: "ink" | "red";
+  right?: ReactNode;
 };
 
-export default function ScreenHeader({ title }: ScreenHeaderProps) {
+export default function ScreenHeader({
+  title,
+  variant = "circle",
+  tone = "ink",
+  right,
+}: ScreenHeaderProps) {
   const insets = useScreenInsets();
+  const plain = variant === "plain";
 
   return (
     <View style={{ paddingTop: insets.top }}>
@@ -17,14 +29,19 @@ export default function ScreenHeader({ title }: ScreenHeaderProps) {
           accessibilityLabel="Go back"
           accessibilityRole="button"
           hitSlop={8}
-          onPress={() => router.back()}
-          style={styles.backButton}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          style={plain ? styles.plainBack : styles.backButton}
         >
-          <ChevronLeft color={colors.ink} size={26} strokeWidth={2.4} />
+          <ChevronLeft
+            color={plain && tone === "red" ? colors.red : colors.ink}
+            size={plain ? 28 : 26}
+            strokeWidth={plain ? 2.6 : 2.4}
+          />
         </Pressable>
         <View pointerEvents="none" style={styles.titleWrap}>
           <Text style={styles.title}>{title}</Text>
         </View>
+        {right ? <View style={styles.right}>{right}</View> : null}
       </View>
     </View>
   );
@@ -50,6 +67,13 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     width: 52,
   },
+  plainBack: {
+    alignItems: "center",
+    height: 52,
+    justifyContent: "center",
+    marginLeft: 12,
+    width: 44,
+  },
   titleWrap: {
     alignItems: "center",
     justifyContent: "center",
@@ -61,5 +85,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontFamily: fonts.semibold,
     fontSize: 17,
+  },
+  right: {
+    position: "absolute",
+    right: 18,
   },
 });
