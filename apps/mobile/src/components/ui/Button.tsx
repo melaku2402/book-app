@@ -1,26 +1,48 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  Text,
+  ViewStyle,
+} from "react-native";
 import { colors, fonts } from "@/theme";
 
 type ButtonProps = {
   title: string;
   onPress: () => void;
   disabled?: boolean;
+  loading?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function Button({ title, onPress, disabled }: ButtonProps) {
+export default function Button({
+  title,
+  onPress,
+  disabled,
+  loading,
+  style,
+}: ButtonProps) {
+  const inactive = !!disabled || !!loading;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      accessibilityState={{ busy: !!loading, disabled: inactive }}
+      disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        style,
         disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
+        pressed && !inactive && styles.pressed,
       ]}
     >
-      <Text style={styles.text}>{title}</Text>
+      {loading ? (
+        <ActivityIndicator color={colors.onRed} />
+      ) : (
+        <Text style={styles.text}>{title}</Text>
+      )}
     </Pressable>
   );
 }
